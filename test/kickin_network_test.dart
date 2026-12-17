@@ -68,6 +68,78 @@ class _RecordingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Answers every request with [status] and [body] ([contentType]).
+class _FixedAdapter implements HttpClientAdapter {
+  final int status;
+  final String body;
+  final String contentType;
+
+  _FixedAdapter(this.status, this.body, {this.contentType = 'text/html'});
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    body,
+    status,
+    headers: {
+      Headers.contentTypeHeader: [contentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// List endpoints whose decoders default to an empty list on any other body.
+class _ListApi extends KRestApi<String> {
+  _ListApi(super.parent);
+
+  static List<String> _decode(dynamic data, Response _) =>
+      data is Map && data['items'] is List
+      ? List<String>.from(data['items'] as List)
+      : <String>[];
+
+  late final list = KGetRequest<List<String>>(
+    this,
+    path: '/items',
+    decoder: _decode,
+  );
+
+  late final strict = KGetRequest<List<String>>(
+    this,
+    path: '/items',
+    decoder: (data, _) => List<String>.from((data as Map)['items'] as List),
+  );
+
+  /// A delete where "already gone" (404) is done.
+  late final delete = KDeleteRequest<bool>(
+    this,
+    path: '/items/1',
+    decodeFailures: true,
+    decoder: (_, r) => r.statusCode == 204 || r.statusCode == 404,
+  );
+}
+
+class _ListRoot extends KRestApiBase {
+  late final items = _ListApi(this);
+}
+
+_ListRoot _listRoot(int status, String body, {String? contentType}) {
+  final root = _ListRoot();
+  root.setPrimaryDio(
+    Dio(BaseOptions(baseUrl: 'https://api.test'))
+      ..httpClientAdapter = _FixedAdapter(
+        status,
+        body,
+        contentType: contentType ?? 'text/html',
+      ),
+  );
+  return root;
+}
+
 FormData _form() => FormData.fromMap({
   'title': 'Cover',
   'cover': MultipartFile.fromBytes(
@@ -368,5 +440,59 @@ void main() {
         expect(result.value, isTrue);
       },
     );
+  });
+
+  // ---------------------------------------------------------------------------
+  // Failed responses
+  // ---------------------------------------------------------------------------
+
+  group('Failed responses', () {
+    const json = 'application/json';
+
+    test('a 503 error page is an error, never an empty list', () async {
+      final root = _listRoot(503, '<html>Service suspended</html>');
+      final result = await root.items.list.catchErrorOnSendResult();
+      expect(result.value, isNull);
+      expect(result.error, isNotNull);
+      expect(result.isSuccess, isFalse);
+    });
+
+    test('a 4xx JSON error body is not decoded either', () async {
+      final root = _listRoot(
+        429,
+        '{"error": "Too many requests"}',
+        contentType: json,
+      );
+      final response = await root.items.list.catchErrorOnSendResponse();
+      expect(response.failed, isTrue);
+      expect(response.statusCode, 429);
+      expect(response.value, isNull);
+      expect(response.isSuccess, isFalse);
+      expect(response.data, isNotNull, reason: 'the body stays readable');
+    });
+
+    test('decodeFailures lets a decoder read the failed status', () async {
+      final root = _listRoot(404, '{"error": "not found"}', contentType: json);
+      final result = await root.items.delete.catchErrorOnSendResult();
+      expect(result.value, isTrue);
+      final copy = root.items.delete.copyWith(pathTransform: (p) => '$p/x');
+      expect(copy.decodeFailures, isTrue);
+    });
+
+    test('a successful response still decodes', () async {
+      final root = _listRoot(200, '{"items": ["a", "b"]}', contentType: json);
+      final response = await root.items.list.catchErrorOnSendResponse();
+      expect(response.failed, isFalse);
+      expect(response.value, ['a', 'b']);
+    });
+
+    test('catchErrorOnSend* never throws when the decoder does', () async {
+      final root = _listRoot(200, '"not a map"', contentType: json);
+      final result = await root.items.strict.catchErrorOnSendResult();
+      expect(result.value, isNull);
+      expect(result.error, isNotNull);
+      expect(await root.items.strict.catchErrorOnSend(), isNull);
+      await expectLater(root.items.strict.sendResult(), throwsA(anything));
+    });
   });
 }

@@ -23,6 +23,8 @@ extension ExtOnRestRequest<TDecoded> on KRestRequest<TDecoded> {
       final kResponse = KResponse<Raw, TDecoded>.fromDioResponse(
         errResponse,
         decoder: decoder,
+        failed: true,
+        decodesFailure: decodeFailures,
         error:
             errorOverride?.call(errResponse, e, st) ??
             _api._parent.globalErrorOverride(errResponse, e, st),
@@ -53,7 +55,7 @@ extension ExtOnRestRequest<TDecoded> on KRestRequest<TDecoded> {
   Future<TDecoded?> send() => _send(false).then((v) => v.value);
 
   /// Executes the request safely and directly returns the decoded payload, yielding null on failure.
-  Future<TDecoded?> catchErrorOnSend() => _send(true).then((v) => v.value);
+  Future<TDecoded?> catchErrorOnSend() => _send(true).then((v) => v.safeValue);
 
   /// Executes the request and returns an [ApiResult]. Throws on failure.
   Future<ApiResult<TDecoded?>> sendResult() =>
@@ -61,7 +63,7 @@ extension ExtOnRestRequest<TDecoded> on KRestRequest<TDecoded> {
 
   /// Executes the request safely and returns an [ApiResult], capturing any error cleanly.
   Future<ApiResult<TDecoded?>> catchErrorOnSendResult() =>
-      _send(true).then((v) => v.result);
+      _send(true).then((v) => v.safeResult);
 
   // /// Do not convert from Other Request types to another Request type unless it's a [KRequest], otherwise you might lose some of the properties that are only available in those specific request types. For example, converting from [KPostRequest] to [KGetRequest] would lose the body of the request, which is not available in [KGetRequest].
   // KGetRequest<TDecoded> toGet() => KGetRequest<TDecoded>.from(this);

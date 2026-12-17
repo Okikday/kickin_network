@@ -26,6 +26,7 @@ class KRestRequest<TDecoded> {
     this.logOptions,
     this.useBaseUrl = true,
     this.errorOverride,
+    this.decodeFailures = false,
   }) : options =
            options?.copyWith(headers: headers) ?? Options(headers: headers);
 
@@ -41,6 +42,13 @@ class KRestRequest<TDecoded> {
   final CancelToken? cancelToken;
   final void Function(int, int)? onReceiveProgress;
   final ErrorOverrideCallback? errorOverride;
+
+  /// Whether [decoder] also runs on failed responses (a non-2xx status or no
+  /// answer at all). Off by default: a failed request has no value, so an
+  /// error page never decodes into an empty list or a half-filled model.
+  /// Turn it on for decoders that read the status themselves (e.g. treating
+  /// a 404 on delete as done).
+  final bool decodeFailures;
   final LogOptions? logOptions;
 
   /// Set to true by default. Set to false to use [path] as a full URL,
@@ -121,6 +129,7 @@ class KGetRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KGetRequest._(
@@ -137,6 +146,7 @@ class KGetRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -165,6 +175,7 @@ class KGetRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KGetRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -181,6 +192,7 @@ class KGetRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KGetRequest.from(KRestRequest<TDecoded> r) => KGetRequest<TDecoded>._(
@@ -197,6 +209,7 @@ class KGetRequest<TDecoded> extends KRestRequest<TDecoded> {
     useBaseUrl: r.useBaseUrl,
     logOptions: r.logOptions,
     errorOverride: r.errorOverride,
+    decodeFailures: r.decodeFailures,
   );
 }
 
@@ -217,6 +230,7 @@ class KPostRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPostRequest._(
@@ -234,6 +248,7 @@ class KPostRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -266,6 +281,7 @@ class KPostRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPostRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -283,6 +299,7 @@ class KPostRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KPostRequest.from(KRestRequest<TDecoded> r) =>
@@ -300,6 +317,7 @@ class KPostRequest<TDecoded> extends KRestRequest<TDecoded> {
         useBaseUrl: r.useBaseUrl,
         logOptions: r.logOptions,
         errorOverride: r.errorOverride,
+        decodeFailures: r.decodeFailures,
       );
 }
 
@@ -320,6 +338,7 @@ class KPutRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPutRequest._(
@@ -337,6 +356,7 @@ class KPutRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -369,6 +389,7 @@ class KPutRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPutRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -386,6 +407,7 @@ class KPutRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KPutRequest.from(KRestRequest<TDecoded> r) => KPutRequest<TDecoded>._(
@@ -402,6 +424,7 @@ class KPutRequest<TDecoded> extends KRestRequest<TDecoded> {
     useBaseUrl: r.useBaseUrl,
     logOptions: r.logOptions,
     errorOverride: r.errorOverride,
+    decodeFailures: r.decodeFailures,
   );
 }
 
@@ -422,6 +445,7 @@ class KPatchRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPatchRequest._(
@@ -439,6 +463,7 @@ class KPatchRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -471,6 +496,7 @@ class KPatchRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPatchRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -488,6 +514,7 @@ class KPatchRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KPatchRequest.from(KRestRequest<TDecoded> r) =>
@@ -505,6 +532,7 @@ class KPatchRequest<TDecoded> extends KRestRequest<TDecoded> {
         useBaseUrl: r.useBaseUrl,
         logOptions: r.logOptions,
         errorOverride: r.errorOverride,
+        decodeFailures: r.decodeFailures,
       );
 }
 
@@ -524,6 +552,7 @@ class KDeleteRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KDeleteRequest._(
@@ -540,6 +569,7 @@ class KDeleteRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -566,6 +596,7 @@ class KDeleteRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KDeleteRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -581,6 +612,7 @@ class KDeleteRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KDeleteRequest.from(KRestRequest<TDecoded> r) =>
@@ -598,6 +630,7 @@ class KDeleteRequest<TDecoded> extends KRestRequest<TDecoded> {
         useBaseUrl: r.useBaseUrl,
         logOptions: r.logOptions,
         errorOverride: r.errorOverride,
+        decodeFailures: r.decodeFailures,
       );
 }
 
@@ -620,6 +653,7 @@ class KDownloadRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KDownloadRequest._(
@@ -637,6 +671,7 @@ class KDownloadRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -679,6 +714,7 @@ class KDownloadRequest<TDecoded> extends KRestRequest<TDecoded> {
     LogOptions? logOptions,
     bool? useBaseUrl,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KDownloadRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -694,6 +730,7 @@ class KDownloadRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KDownloadRequest.from(
@@ -713,6 +750,7 @@ class KDownloadRequest<TDecoded> extends KRestRequest<TDecoded> {
     useBaseUrl: r.useBaseUrl,
     logOptions: r.logOptions,
     errorOverride: r.errorOverride,
+    decodeFailures: r.decodeFailures,
   );
 }
 
@@ -731,6 +769,7 @@ class KHeadRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KHeadRequest._(
@@ -746,6 +785,7 @@ class KHeadRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -772,6 +812,7 @@ class KHeadRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KHeadRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -787,6 +828,7 @@ class KHeadRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KHeadRequest.from(KRestRequest<TDecoded> r) =>
@@ -803,6 +845,7 @@ class KHeadRequest<TDecoded> extends KRestRequest<TDecoded> {
         useBaseUrl: r.useBaseUrl,
         logOptions: r.logOptions,
         errorOverride: r.errorOverride,
+        decodeFailures: r.decodeFailures,
       );
 }
 
@@ -823,6 +866,7 @@ class KRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KRequest._(
@@ -840,6 +884,7 @@ class KRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -871,6 +916,7 @@ class KRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KRequest<TDecoded>._(
     _api,
     path: pathTransform?.call(path) ?? path,
@@ -887,6 +933,7 @@ class KRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KRequest.from(KRestRequest<TDecoded> r) => KRequest<TDecoded>._(
@@ -903,6 +950,7 @@ class KRequest<TDecoded> extends KRestRequest<TDecoded> {
     useBaseUrl: r.useBaseUrl,
     logOptions: r.logOptions,
     errorOverride: r.errorOverride,
+    decodeFailures: r.decodeFailures,
   );
 }
 
@@ -919,6 +967,7 @@ class KFetchRequest<TDecoded> extends KRestRequest<TDecoded> {
     super.logOptions,
     super.useBaseUrl,
     super.errorOverride,
+    super.decodeFailures,
   }) : super(
          path: requestOptions.path,
          headers: requestOptions.headers,
@@ -942,6 +991,7 @@ class KFetchRequest<TDecoded> extends KRestRequest<TDecoded> {
     bool? useBaseUrl,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KFetchRequest<TDecoded>(
     _api,
     requestOptions: requestOptions ?? this.requestOptions,
@@ -950,6 +1000,7 @@ class KFetchRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: logOptions ?? this.logOptions,
     useBaseUrl: useBaseUrl ?? this.useBaseUrl,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 
   factory KFetchRequest.from(
@@ -963,5 +1014,6 @@ class KFetchRequest<TDecoded> extends KRestRequest<TDecoded> {
     logOptions: r.logOptions,
     useBaseUrl: r.useBaseUrl,
     errorOverride: r.errorOverride,
+    decodeFailures: r.decodeFailures,
   );
 }

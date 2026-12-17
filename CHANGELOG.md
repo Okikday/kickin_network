@@ -1,3 +1,12 @@
+## 0.0.37
+- **Behaviour change:** a failed request (non-2xx status, or no answer) no longer decodes its body. `value` is null
+  and `isSuccess` false, so an error page (a 503 "service suspended" HTML, a 429 JSON error) can't turn into an
+  empty list or a half-filled model. `KResponse.failed` says the request failed; `statusCode` and `data` stay readable.
+- New `decodeFailures` on every request (and its `copyWith`): set it for decoders that read the status themselves,
+  e.g. "a 404 on delete means already gone".
+- `catchErrorOnSend()` / `catchErrorOnSendResult()` (`trySend` / `trySendResult` for URI requests) no longer throw
+  when the decoder does: the result carries the error instead. New `KResponse.safeResult` / `safeValue`.
+
 ## 0.0.36
 - Added Flutter web compatibility by isolating `dart:io` socket and TLS error handling behind a conditional import.
 - Documented browser requirements and file upload/download behavior.

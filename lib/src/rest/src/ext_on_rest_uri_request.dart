@@ -22,6 +22,8 @@ extension ExtOnRestUriRequest<TDecoded> on KUriRequest<TDecoded> {
       final kResponse = KResponse<Raw, TDecoded>.fromDioResponse(
         errResponse,
         decoder: decoder,
+        failed: true,
+        decodesFailure: decodeFailures,
         error:
             errorOverride?.call(errResponse, e, st) ??
             _api._parent.globalErrorOverride(errResponse, e, st),
@@ -44,11 +46,11 @@ extension ExtOnRestUriRequest<TDecoded> on KUriRequest<TDecoded> {
   Future<KResponse<Raw, TDecoded>> sendResponse<Raw>() => _send(false);
   Future<KResponse<Raw, TDecoded>> trySendResponse<Raw>() => _send(true);
   Future<TDecoded?> send() => _send(false).then((v) => v.value);
-  Future<TDecoded?> trySend() => _send(true).then((v) => v.value);
+  Future<TDecoded?> trySend() => _send(true).then((v) => v.safeValue);
   Future<ApiResult<TDecoded?>> sendResult() =>
       _send(false).then((v) => v.result);
   Future<ApiResult<TDecoded?>> trySendResult() =>
-      _send(true).then((v) => v.result);
+      _send(true).then((v) => v.safeResult);
 
   // /// Do not convert from Other Request types to another Request type unless it's a [KRequest], otherwise you might lose some of the properties that are only available in those specific request types. For example, converting from [KPostRequest] to [KGetRequest] would lose the body of the request, which is not available in [KGetRequest].
   // KGetUriRequest<TDecoded> toGet() => KGetUriRequest<TDecoded>.from(this);

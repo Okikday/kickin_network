@@ -31,6 +31,7 @@ abstract class KUriRequest<TDecoded> {
     this.decoder,
     this.logOptions,
     this.errorOverride,
+    this.decodeFailures = false,
   }) : options =
            options?.copyWith(headers: headers) ?? Options(headers: headers);
 
@@ -45,6 +46,13 @@ abstract class KUriRequest<TDecoded> {
   final CancelToken? cancelToken;
   final void Function(int, int)? onReceiveProgress;
   final ErrorOverrideCallback? errorOverride;
+
+  /// Whether [decoder] also runs on failed responses (a non-2xx status or no
+  /// answer at all). Off by default: a failed request has no value, so an
+  /// error page never decodes into an empty list or a half-filled model.
+  /// Turn it on for decoders that read the status themselves (e.g. treating
+  /// a 404 on delete as done).
+  final bool decodeFailures;
   final LogOptions? logOptions;
   final DecodedCallback<TDecoded>? decoder;
 
@@ -91,6 +99,7 @@ class KGetUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KGetUriRequest._(
@@ -106,6 +115,7 @@ class KGetUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -130,6 +140,7 @@ class KGetUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KGetUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -144,6 +155,7 @@ class KGetUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -163,6 +175,7 @@ class KPostUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPostUriRequest._(
@@ -179,6 +192,7 @@ class KPostUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -209,6 +223,7 @@ class KPostUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPostUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -225,6 +240,7 @@ class KPostUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -244,6 +260,7 @@ class KPutUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPutUriRequest._(
@@ -260,6 +277,7 @@ class KPutUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -290,6 +308,7 @@ class KPutUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPutUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -306,6 +325,7 @@ class KPutUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -325,6 +345,7 @@ class KPatchUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KPatchUriRequest._(
@@ -341,6 +362,7 @@ class KPatchUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -371,6 +393,7 @@ class KPatchUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KPatchUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -387,6 +410,7 @@ class KPatchUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -405,6 +429,7 @@ class KDeleteUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KDeleteUriRequest._(
@@ -420,6 +445,7 @@ class KDeleteUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -444,6 +470,7 @@ class KDeleteUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KDeleteUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -458,6 +485,7 @@ class KDeleteUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -475,6 +503,7 @@ class KHeadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KHeadUriRequest._(
@@ -489,6 +518,7 @@ class KHeadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -513,6 +543,7 @@ class KHeadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KHeadUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -527,6 +558,7 @@ class KHeadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -546,6 +578,7 @@ class KRequestUri<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KRequestUri._(
@@ -562,6 +595,7 @@ class KRequestUri<TDecoded> extends KUriRequest<TDecoded> {
     super.decoder,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -592,6 +626,7 @@ class KRequestUri<TDecoded> extends KUriRequest<TDecoded> {
     LogOptions? logOptions,
     DecodedCallback<TDecoded>? decoder,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KRequestUri<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -608,6 +643,7 @@ class KRequestUri<TDecoded> extends KUriRequest<TDecoded> {
     decoder: decoder ?? this.decoder,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }
 
@@ -629,6 +665,7 @@ class KDownloadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     this.lengthHeader = Headers.contentLengthHeader,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   KDownloadUriRequest._(
@@ -645,6 +682,7 @@ class KDownloadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     this.lengthHeader = Headers.contentLengthHeader,
     super.logOptions,
     super.errorOverride,
+    super.decodeFailures,
   });
 
   @override
@@ -685,6 +723,7 @@ class KDownloadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     FileAccessMode? fileAccessMode,
     LogOptions? logOptions,
     ErrorOverrideCallback? errorOverride,
+    bool? decodeFailures,
   }) => KDownloadUriRequest<TDecoded>._(
     _api,
     uri: uri ?? this.uri,
@@ -699,5 +738,6 @@ class KDownloadUriRequest<TDecoded> extends KUriRequest<TDecoded> {
     lengthHeader: lengthHeader ?? this.lengthHeader,
     logOptions: logOptions ?? this.logOptions,
     errorOverride: errorOverride ?? this.errorOverride,
+    decodeFailures: decodeFailures ?? this.decodeFailures,
   );
 }

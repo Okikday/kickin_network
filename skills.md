@@ -241,6 +241,27 @@ decoder: (raw, _) {
 },
 ```
 
+### Failed responses don't decode
+
+The decoder only runs for a successful response (2xx). A failed one (non-2xx, or no answer) has `value == null`
+and an `error`, so an error page can't become an empty list. `response.failed`, `statusCode` and `data` stay readable
+on the `KResponse` (`catchErrorOnSendResponse()`).
+
+When a decoder must read failed statuses itself, opt in with `decodeFailures: true`:
+
+```dart
+// "Already gone" counts as done
+late final deleteItem = KDeleteRequest(
+  this,
+  path: '/items',
+  decodeFailures: true,
+  decoder: (_, res) => res.statusCode == 204 || res.statusCode == 404,
+);
+```
+
+`catchErrorOnSend()` / `catchErrorOnSendResult()` never throw, not even when the decoder does: the result
+carries the error. `send()` / `sendResult()` still throw.
+
 ### Reusable cast helper
 
 If your backend always wraps in `{ "data": ... }`, add a shared helper on `KRestApi`:
